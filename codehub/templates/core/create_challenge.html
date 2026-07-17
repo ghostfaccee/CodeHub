@@ -1,0 +1,42 @@
+{% extends 'core/base.html' %}
+
+{% block title %}CodeHub - Create a challenge{% endblock %}
+
+{% block content %}
+
+<div style="max-width: 700px; margin: 0 auto;">
+    <h1 style="color: #f0f6fc; font-size: 2rem; margin-bottom: 20px;">Create a challenge</h1>
+    <p class="text-muted" style="margin-bottom: 24px;">
+        Create a task for the community. It will be available to all users.
+    </p>
+
+    <div class="card" style="padding: 30px;">
+        <form method="post">
+            {% csrf_token %}
+            
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <div class="form-help">{{ field.help_text }}</div>
+                    {% endif %}
+                    {% for error in field.errors %}
+                        <div class="form-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            
+            <div style="display: flex; gap: 12px; margin-top: 20px;">
+                <button type="submit" class="btn btn-primary">
+                    Create
+                </button>
+                <a href="{% url 'core:index' %}" class="btn btn-secondary">
+                    <- Back
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

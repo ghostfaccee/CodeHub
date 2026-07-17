@@ -1,0 +1,5 @@
+admin.txt
+how-work-with-django.md
+__pycache__
+.venv
+db.sqlite3

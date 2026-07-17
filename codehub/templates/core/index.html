@@ -1,0 +1,108 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+{% if user.is_authenticated %}
+    <div class="text-center" style="margin-bottom: 8px;">
+        <h1 style="color: #f0f6fc; font-size: 1.8rem; margin: 0;">Challenges</h1>
+        <p class="text-muted" style="margin: 4px 0 0 0;">Complete tasks, maintain your streak, gain experience, and level up.</p>
+    </div>
+{% endif %}
+
+{% if user.is_authenticated %}
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div style="font-size: 1.5rem;">🔥</div>
+            <div class="stat-value">{{ user.current_streak }}</div>
+            <div class="stat-label">Streak</div>
+        </div>
+        <div class="stat-card">
+            <div style="font-size: 1.5rem;">⭐</div>
+            <div class="stat-value">{{ user.level }}</div>
+            <div class="stat-label">Level</div>
+        </div>
+        <div class="stat-card">
+            <div style="font-size: 1.5rem;">💎</div>
+            <div class="stat-value">{{ user.experience }}</div>
+            <div class="stat-label">Exp</div>
+        </div>
+        <div class="stat-card">
+            <div style="font-size: 1.5rem;">🏆</div>
+            <div class="stat-value">{{ user.longest_streak }}</div>
+            <div class="stat-label">Longest streak</div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 16px;">
+        <div class="progress-label">
+            <span>Progress to {{ user.get_level|add:1 }}</span>
+            <span>{{ user.get_xp_progress }}%</span>
+        </div>
+        <div class="progress">
+            <div class="progress-bar" style="width: {{ user.get_xp_progress }}%;"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 4px;">
+            <span class="text-muted" style="font-size: 0.75rem;">{{ user.experience }} XP</span>
+            <span class="text-muted" style="font-size: 0.75rem;">{{ user.get_xp_for_next_level }} more exp to {{ user.get_level|add:1 }} level</span>
+        </div>
+    </div>
+
+    <div class="alert alert-info" style="margin-bottom: 16px;">
+        Keep it up <strong>{{ user.username }}</strong>! <strong>{{ completed_today|length }} challenges have been completed today.</strong>
+    </div>
+
+{% else %}
+    <div class="card" style="padding: 40px; text-align: center; margin-bottom: 16px;">
+        <div style="font-size: 4rem; margin-bottom: 16px;">🔒</div>
+        <h2 style="color: #f0f6fc; margin-bottom: 8px;">You're not logged in</h2>
+        <p class="text-muted" style="margin-bottom: 20px;">
+            Log in to your account or register to complete and mark tasks.
+        </p>
+    </div>
+{% endif %}
+
+{% if user.is_authenticated %}
+    <div class="row">
+        {% for challenge in challenges %}
+            <div class="card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h3 class="card-title">{{ challenge.title }}</h3>
+                    <span class="badge badge-{{ challenge.difficulty }}">
+                        {{ challenge.get_difficulty_display }}
+                    </span>
+                </div>
+                <p class="card-text">{{ challenge.description }}</p>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="badge-xp">⭐ {{ challenge.xp_reward }} XP</span>
+                    <span class="text-muted" style="font-size: 0.8rem;">{{ challenge.category }}</span>
+                </div>
+                <div style="margin-top: 12px;">
+                    {% if challenge.id in completed_today %}
+                        <div style="display: flex; gap: 8px;">
+                            <a href="{% url 'core:uncomplete_challenge' challenge.id %}" 
+                               class="btn btn-secondary btn-block" 
+                               onclick="return confirm('Are you sure? The streak and experience will be deducted.')">
+                                Cancel
+                            </a>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'core:complete_challenge' challenge.id %}" class="btn btn-primary btn-block">
+                            Done
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <div class="empty-state">
+                <div class="empty-icon">🔎</div>
+                <h4>There are no challenges yet :/</h4>
+                <p class="text-muted">Create your first challenge!</p>
+                <a href="{% url 'core:create_challenge' %}" class="btn btn-primary" style="display: inline-block; margin-top: 8px;">
+                    Create
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% endblock %}

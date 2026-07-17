@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    container_name: CodeHub-app
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    working_dir: /app/codehub
+    command: | 
+      sh -c "
+      python3 manage.py makemigrations &&
+      python3 manage.py migrate &&
+      python3 manage.py runserver 0.0.0.0:8000
+      "
+    restart: unless-stopped
